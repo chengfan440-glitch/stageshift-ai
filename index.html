@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StageShift AI — Autonomous Replanning Agent for Live Events</title>
+<meta name="description" content="When equipment fails at a live event, StageShift understands the incident, replans the schedule, verifies every constraint, and explains the smallest possible disruption.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 30,9 30,23 16,30 2,23 2,9' fill='%232dd4a7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">⬢</span><div><h1>StageShift AI</h1><p class="tagline">Autonomous replanning agent for live events</p></div></div>
+  <div class="status"><span class="dot" id="agent-dot"></span><span id="agent-status">Agent Ready</span><button id="reset-btn" type="button">Reset demo</button></div>
+</header>
+
+<main>
+  <section class="intro">
+    <p><strong>Simulated demo data:</strong> a fictional tech conference with three halls. Report an equipment failure and the agent replans the schedule — verifying every constraint and minimising disruption. No backend, no API keys, no external services: the whole agent runs in your browser.</p>
+  </section>
+
+  <section class="rooms" id="rooms" aria-label="Rooms"></section>
+
+  <div class="grid">
+    <section class="card" aria-label="Report incident">
+      <h2>Report an incident</h2>
+      <label for="room-select">Room</label>
+      <select id="room-select"></select>
+      <label for="incident-text">What went wrong?</label>
+      <textarea id="incident-text" rows="3" placeholder="e.g. The projector stopped working and the slides are no longer visible"></textarea>
+      <div class="examples">
+        <span>Try:</span>
+        <button type="button" class="chip" data-text="The projector stopped working and the slides are no longer visible">Projector down (Hall A)</button>
+        <button type="button" class="chip" data-text="The microphone went silent and nobody can hear the speaker">Microphone down</button>
+        <button type="button" class="chip" data-text="The air conditioning is too cold">Unclear / other issue</button>
+      </div>
+      <button id="run-btn" type="button" class="primary">Run agent</button>
+      <p class="hint">The agent classifies the report with a local text model, searches for the lowest-disruption schedule, and an independent verifier checks every candidate. If no schedule works, it says so instead of inventing one.</p>
+    </section>
+
+    <section class="card" aria-label="Agent activity">
+      <h2>Agent activity</h2>
+      <ol id="activity" class="activity"><li>Agent initialised. Waiting for an incident report.</li></ol>
+    </section>
+  </div>
+
+  <section class="card" id="proposal-card" aria-label="Proposed changes" hidden>
+    <h2>Proposed changes</h2>
+    <div id="proposal"></div>
+    <p id="verify-line" class="verify"></p>
+    <button id="apply-btn" type="button" class="primary">Apply schedule</button>
+  </section>
+
+  <section class="card" id="result-card" aria-label="Result" hidden>
+    <h2>Result</h2>
+    <p id="result-text"></p>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol class="how">
+      <li><strong>Perception</strong> — a local Multinomial Naive Bayes classifier (trained on 54 labelled incident reports) identifies the fault type.</li>
+      <li><strong>World state</strong> — rooms, capacities, equipment and reported faults are kept in one explicit state object.</li>
+      <li><strong>Planner</strong> — every possible assignment is enumerated and ordered by fewest moved events (minimal disruption).</li>
+      <li><strong>Verifier</strong> — an independent checker validates capacity, equipment and room conflicts for each candidate, and explains every rejection.</li>
+      <li><strong>Action &amp; memory</strong> — only a verified plan can be applied; every step is written to the audit trail below.</li>
+    </ol>
+    <p class="hint">Scope and limits: single time slot, three rooms, projector / microphone faults. See <a href="./docs/architecture.md">docs/architecture.md</a> for the module diagram, model source and limitations.</p>
+  </section>
+
+  <section class="card">
+    <h2>Audit trail</h2>
+    <ol id="history" class="activity"><li>No events yet.</li></ol>
+  </section>
+</main>
+
+<footer><p>StageShift AI · Zyrelyx Global AI Hackathon (Devpost 32231) · All demo data is simulated. Runs entirely in the browser — no backend, no API key.</p></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
